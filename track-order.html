@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track your order | CrustyCrumb Bakery</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Track your CrustyCrumb Bakery order by reference and phone number.">
+  <link rel="canonical" href="https://crustcrumb.co.ke/track-order.html">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fffaf7">
+  <script>(function(){try{var t=localStorage.getItem('crustcrumb_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <style>
+    .track-card{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+    .track-steps{display:flex;flex-direction:column;gap:0;margin:22px 0 6px}
+    .track-step{display:flex;gap:14px;align-items:flex-start;padding:12px 0}
+    .track-step .dot{width:26px;height:26px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);flex:0 0 26px;background:var(--card)}
+    .track-step.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+    .track-step.current .dot{border-color:var(--accent);color:var(--accent-dark)}
+    .track-step b{display:block;font-size:15px}
+    .track-step span{font-size:13px;color:var(--muted)}
+    .track-result{margin-top:8px;border-top:1px solid var(--line);padding-top:18px}
+    .kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}
+    .kv:last-child{border-bottom:none}
+    .kv strong{text-align:right}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    @media (max-width:640px){.track-card{padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="topbar-mini" style="background:#2a1e19;color:#efe6df;padding:10px 0;">
+    <div class="container" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+      <a href="index.html" style="color:#fff;text-decoration:none;font-weight:700;font-family:'Playfair Display',Georgia,serif;font-size:20px;">Crusty<span style="color:#f0b89f">Crumb</span></a>
+      <a href="menu.html" style="color:#f3d9c9;text-decoration:none;font-size:14px;">Back to menu</a>
+    </div>
+  </div>
+  <main class="section">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Order status</p>
+        <h2>Track your order</h2>
+        <p class="section-lead">Enter the reference from your confirmation and the phone number you used.</p>
+      </div>
+      <div class="track-card">
+        <form id="trackForm" novalidate>
+          <label class="field"><span>Order reference</span><input type="text" id="trackRef" placeholder="SC-…" required></label>
+          <div style="height:12px"></div>
+          <label class="field"><span>Phone number</span><input type="tel" id="trackPhone" placeholder="The number you ordered with"></label>
+          <p class="form-feedback" id="trackFeedback" aria-live="polite"></p>
+          <button class="btn btn-primary btn-full" type="submit">Track order</button>
+        </form>
+        <div class="track-result" id="trackResult" style="display:none;">
+          <div class="track-steps" id="trackSteps"></div>
+          <div id="trackDetails"></div>
+          <div class="actions">
+            <a class="btn btn-ghost btn-small" href="order-success.html">Back to receipt</a>
+            <a class="btn btn-ghost btn-small" href="menu.html">Order more</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="theme.js"></script>
+  <script>
+    (function(){
+      var STEPS = [
+        { key:'pending',   label:'Order received',      hint:'We have your order.' },
+        { key:'confirmed', label:'Confirmed',           hint:'We are preparing it.' },
+        { key:'completed', label:'Ready / delivered',   hint:'Enjoy!' }
+      ];
+      var fmt = function(n){ return 'KES ' + Number(n).toLocaleString('en-KE'); };
+      document.getElementById('trackForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var fb = document.getElementById('trackFeedback');
+        var result = document.getElementById('trackResult');
+        fb.className = 'form-feedback'; fb.textContent = '';
+        result.style.display = 'none';
+        var ref = document.getElementById('trackRef').value.trim();
+        var phone = document.getElementById('trackPhone').value.trim();
+        if (!ref) { fb.textContent = 'Please enter your order reference.'; fb.classList.add('error'); return; }
+        var qs = 'ref=' + encodeURIComponent(ref) + (phone ? ('&phone=' + encodeURIComponent(phone)) : '');
+        fetch('api/orders/track?' + qs).then(function(r){ return r.json(); }).then(function(res){
+          if (!res.ok) { fb.textContent = res.error || 'Order not found.'; fb.classList.add('error'); return; }
+          render(res.data);
+        }).catch(function(){
+          fb.textContent = 'Could not reach the server. Please try again in a moment.';
+          fb.classList.add('error');
+        });
+      });
+      function render(o){
+        document.getElementById('trackSteps').innerHTML = '';
+        STEPS.forEach(function(s){
+          var reached = false;
+          if (o.status === s.key) reached = 'current';
+          if ((s.key === 'pending' && o.status !== 'pending') ||
+              (s.key === 'confirmed' && o.status === 'completed') ||
+              (s.key === 'completed' && o.status === 'completed')) reached = 'done';
+          if (o.status === 'cancelled') reached = '';
+          var row = document.createElement('div');
+          row.className = 'track-step' + (reached ? ' ' + reached : '');
+          var dot = document.createElement('span'); dot.className = 'dot';
+          dot.textContent = reached === 'done' ? '✓' : (reached === 'current' ? '•' : '');
+          var body = document.createElement('div');
+          var b = document.createElement('b'); b.textContent = s.label;
+          var span = document.createElement('span');
+          span.textContent = reached === 'current' ? (o.status === 'completed' ? s.hint : 'Happening now · ' + s.hint) : s.hint;
+          body.append(b, span);
+          row.append(dot, body);
+          document.getElementById('trackSteps').appendChild(row);
+        });
+        var details = document.getElementById('trackDetails');
+        details.innerHTML = '';
+        var rows = [
+          ['Reference', o.ref],
+          ['Name', o.name],
+          ['Type', o.type],
+          ['Total', fmt(o.total || 0)],
+          ['Payment', o.payment_status],
+          ['Order status', o.status]
+        ];
+        if (o.payment && o.payment.mpesa_receipt) rows.push(['M-Pesa receipt', o.payment.mpesa_receipt]);
+        rows.forEach(function(r){
+          var el = document.createElement('div');
+          el.className = 'kv';
+          var l = document.createElement('span'); l.textContent = r[0];
+          var v = document.createElement('strong'); v.textContent = r[1];
+          el.append(l, v);
+          details.appendChild(el);
+        });
+        document.getElementById('trackResult').style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -54,7 +54,7 @@
     else state.cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
     saveCart();
     renderCart();
-    showToast(item.name + ' added to cart');
+    showToast(item.name + ' added to cart — tap to view cart');
   }
   function setQty(id, delta) {
     const item = state.cart.find(i => i.id === id);
@@ -78,6 +78,12 @@
   function renderCart() {
     $('cartCount').textContent = String(cartCount());
     $('cartTotal').textContent = fmtKES(cartTotal());
+    renderCartBar();
+    // badge pulse so adding is noticeable
+    const badge = $('cartCount');
+    badge.classList.remove('bump');
+    void badge.offsetWidth;
+    if (cartCount() > 0) badge.classList.add('bump');
     const wrap = $('cartItems');
     const empty = $('cartEmpty');
     // remove rendered items (keep empty node)
@@ -162,8 +168,28 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
+  // ---- sticky mobile cart bar ----
+  function renderCartBar() {
+    const bar = $('cartBar');
+    if (!bar) return;
+    const n = cartCount();
+    bar.classList.toggle('show', n > 0);
+    bar.setAttribute('aria-hidden', n > 0 ? 'false' : 'true');
+    if (n > 0) {
+      $('cartBarCount').textContent = n + (n === 1 ? ' item' : ' items');
+      $('cartBarTotal').textContent = fmtKES(cartTotal());
+    }
+  }
+  document.addEventListener('click', function (e) {
+    const view = e.target && e.target.closest ? e.target.closest('#cartBarView') : null;
+    if (view) { openCart(); return; }
+    const checkout = e.target && e.target.closest ? e.target.closest('#cartBarCheckout') : null;
+    if (checkout) { openCheckout(); return; }
+    const toast = e.target && e.target.closest ? e.target.closest('#toast.show') : null;
+    if (toast && cartCount() > 0) { openCart(); toast.classList.remove('show'); }
+  });
 
   // Filters + search
   function applyFilters() {
@@ -346,10 +372,14 @@
       createdAt: new Date().toISOString()
     };
     try { localStorage.setItem('crustycrumb_last_customer', JSON.stringify({ name, phone, address })); } catch (_) {}
-
     const redirect = 'order-success.html?ref=' + encodeURIComponent(order.ref);
+
     const btn = e.target.querySelector('button[type="submit"]');
-    if (btn) btn.disabled = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.label = btn.textContent;
+      btn.textContent = 'Placing order…';
+    }
     const finish = () => {
       clearCart();
       closeModal($('checkoutOverlay'));
@@ -362,7 +392,7 @@
     postJSON(API + 'orders', order)
       .then(function(res){
         if (res && res.ok) { dequeueOrder(order.ref); syncOrders(); finish(); return; }
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Buy'; }
         fb.textContent = (res && res.error) || 'Could not place your order. Please try again.';
         fb.classList.add('error');
       })

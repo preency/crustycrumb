@@ -8,6 +8,7 @@ Run:  python backend/app.py    (then open http://127.0.0.1:5000)
 """
 import json
 import os
+import re
 import secrets as pysecrets
 from datetime import datetime
 from pathlib import Path
@@ -65,6 +66,10 @@ def digits_phone(value):
 
 def clean(value, max_len=255):
     return str(value or '').strip()[:max_len]
+
+
+def preg_digits(value):
+    return re.sub(r'\D', '', str(value))
 
 
 # Only truly public files are servable (keeps backend/, .env, .py, .sql secret)
@@ -458,6 +463,37 @@ def mpesa_status():
 
 
 # ---------- notifications ----------
+@app.route('/api/orders/track', methods=['GET'])
+def order_track():
+    ref = clean(request.args.get('ref'), 20)
+    phone = clean(request.args.get('phone'), 32)
+    if ref == '':
+        return err('Enter your order reference.', 422)
+    row = db.query_one(
+        'SELECT ref, name, phone, type, status, payment_status, total, delivery_zone, '
+        'delivery_fee, createdAt FROM orders WHERE ref = %s LIMIT 1', (ref,))
+    if not row:
+        return err('No order found with that reference.', 404)
+    given = preg_digits(phone)
+    if given != '' and preg_digits(row['phone']) != given:
+        return err('The phone number does not match this order.', 403)
+    payment = db.query_one(
+        'SELECT mpesa_receipt, result_desc, status, created_at FROM payments '
+        'WHERE order_ref = %s ORDER BY id DESC LIMIT 1', (ref,))
+    return ok({
+        'ref': row['ref'],
+        'name': row['name'],
+        'type': row['type'],
+        'status': row['status'],
+        'payment_status': row['payment_status'],
+        'total': row['total'],
+        'delivery_zone': row['delivery_zone'],
+        'delivery_fee': row['delivery_fee'],
+        'createdAt': row['createdAt'],
+        'payment': payment,
+    })
+
+
 @app.route('/api/config', methods=['GET'])
 def public_config():
     return ok({'delivery_fee_outside': DELIVERY_FEE_OUTSIDE})

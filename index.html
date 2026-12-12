@@ -80,6 +80,7 @@
         <a href="index.html#testimonials">Reviews</a>
         <a href="contact.html">FAQ</a>
         <a href="contact.html">Contact</a>
+        <a href="track-order.html">Track order</a>
       </nav>
       <div class="nav-actions">
         <div class="notif" id="notif">
@@ -432,7 +433,17 @@
     <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M16 3C9.373 3 4 8.149 4 14.5c0 2.032.613 3.993 1.776 5.706L4.6 27.5l7.55-1.98A12.4 12.4 0 0 0 16 26c6.627 0 12-5.149 12-11.5S22.627 3 16 3zm0 21.05c-1.39 0-2.75-.36-3.95-1.04l-.283-.162-4.48 1.174 1.196-4.23-.188-.296A8.86 8.86 0 0 1 6.9 14.5c0-4.962 4.187-9 9.1-9s9.1 4.038 9.1 9-4.187 8.55-9.1 8.55zm5.01-6.41c-.274-.132-1.62-.77-1.87-.857-.25-.09-.432-.133-.614.133-.182.265-.705.857-.864 1.033-.159.176-.318.198-.592.066-.274-.133-1.157-.412-2.204-1.314-.815-.702-1.365-1.57-1.524-1.835-.16-.265-.017-.408.12-.54.123-.118.274-.309.41-.463.137-.154.183-.265.274-.442.091-.176.046-.331-.023-.463-.068-.132-.614-1.43-.842-1.958-.222-.514-.447-.445-.614-.453l-.523-.009c-.182 0-.478.066-.728.331-.25.265-.955.903-.955 2.202 0 1.299.978 2.554 1.115 2.73.137.177 1.925 2.842 4.664 3.985.651.272 1.16.434 1.556.556.654.201 1.25.173 1.72.105.525-.076 1.62-.64 1.848-1.258.228-.618.228-1.148.16-1.258-.069-.11-.251-.176-.525-.308z"/></svg>
   </a>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="cart-bar" id="cartBar" aria-hidden="true">
+      <div class="cart-bar-info">
+        <strong id="cartBarCount">0 items</strong>
+        <span id="cartBarTotal">KES 0</span>
+      </div>
+      <div class="cart-bar-actions">
+        <button class="btn btn-ghost btn-small" id="cartBarView" type="button">View cart</button>
+        <button class="btn btn-primary btn-small" id="cartBarCheckout" type="button">Checkout</button>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
   <script src="theme.js"></script>
   <script src="install.js"></script>
