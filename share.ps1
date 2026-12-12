@@ -42,7 +42,20 @@ try {
 }
 
 # 2) ngrok must be installed and authenticated
-if (-not (Get-Command ngrok -ErrorAction SilentlyContinue)) {
+$ngrokCmd = Get-Command ngrok -ErrorAction SilentlyContinue
+if (-not $ngrokCmd) {
+  # winget installs to a folder this script's PATH may not include yet - search for it
+  $found = $null
+  foreach ($dir in @("$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "$env:LOCALAPPDATA\Microsoft\WindowsApps")) {
+    if (Test-Path $dir) {
+      $found = Get-ChildItem $dir -Recurse -Filter 'ngrok.exe' -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+      if ($found) { break }
+    }
+  }
+  if ($found) { $ngrokCmd = $found.FullName }
+}
+if (-not $ngrokCmd) {
   Write-Host "  ngrok is not installed yet. One-time setup:" -ForegroundColor Red
   Write-Host "    1. winget install ngrok"
   Write-Host "    2. Create a free account at https://ngrok.com and copy your authtoken"
@@ -50,14 +63,24 @@ if (-not (Get-Command ngrok -ErrorAction SilentlyContinue)) {
   Read-Host "  Press ENTER to close"
   exit 1
 }
+$ngrokExe = if ($ngrokCmd -is [System.Management.Automation.PathInfo]) { $ngrokCmd.Source } else { [string]$ngrokCmd }
 
 # 3) start the site (debug off while public) and open the tunnel
 $env:FLASK_DEBUG = "0"
-$app = Start-Process -FilePath "python" -ArgumentList "backend\app.py" -WorkingDirectory $root -PassThru -WindowStyle Minimized
-Start-Sleep -Seconds 4
+$appLog = Join-Path $env:TEMP 'crustcrumb-site.log'
+$app = Start-Process -FilePath "python" -ArgumentList "backend\app.py" -WorkingDirectory $root -PassThru -WindowStyle Minimized -RedirectStandardOutput $appLog -RedirectStandardError "$appLog.err"
+Start-Sleep -Seconds 5
+if ($app.HasExited) {
+  Write-Host "  The site failed to start. Last lines of its log:" -ForegroundColor Red
+  if (Test-Path "$appLog.err") { Get-Content "$appLog.err" -Tail 8 | ForEach-Object { "    $_" } }
+  if (Test-Path $appLog) { Get-Content $appLog -Tail 8 | ForEach-Object { "    $_" } }
+  Stop-Site $null $null
+  Read-Host "  Press ENTER to close"
+  exit 1
+}
 Write-Host "  [2/3] Site started" -ForegroundColor Green
 
-$ngrok = Start-Process -FilePath "ngrok" -ArgumentList "http", "5000" -WorkingDirectory $root -PassThru -WindowStyle Minimized
+$ngrok = Start-Process -FilePath $ngrokExe -ArgumentList "http", "5000" -WorkingDirectory $root -PassThru -WindowStyle Minimized
 $link = $null
 for ($i = 0; $i -lt 15; $i++) {
   Start-Sleep -Seconds 2
@@ -82,7 +105,13 @@ Write-Host ""
 Write-Host "  Send it to anyone - they see your live site."
 Write-Host "  Orders they place appear in your admin: $link/admin"
 Write-Host ""
-Write-Host "  Press ENTER to stop sharing (closes the site and the link)..."
-Read-Host | Out-Null
+if ([Console]::IsInputRedirected) {
+  # no keyboard available (e.g. launched by another program): keep it running
+  Write-Host "  Close this window to stop sharing." -ForegroundColor Yellow
+  while ($true) { Start-Sleep -Seconds 3600 }
+} else {
+  Write-Host "  Press ENTER to stop sharing (closes the site and the link)..."
+  Read-Host | Out-Null
+}
 Stop-Site $app $ngrok
 Write-Host "  Stopped. The link is dead and the site is closed." -ForegroundColor Cyan
