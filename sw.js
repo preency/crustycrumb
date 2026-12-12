@@ -2,7 +2,7 @@
    - Navigations: network first, then the cached shell, then the offline page
    - Static assets (css/js/images/icons): cache first, then network
    - /api/*: always network (never cached) so orders and payments stay live */
-const VERSION = 'crustycrumb-v1';
+const VERSION = 'crustycrumb-v2';
 const SHELL = [
   '/',
   '/index.html',
