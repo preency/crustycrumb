@@ -1,0 +1,45 @@
+{% extends "admin/layout.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <div>
+    <h1>Overview</h1>
+    <p>Everything happening at CrustyCrumb, at a glance.</p>
+  </div>
+</div>
+{% if saved %}<div class="flash">Saved.</div>{% endif %}
+
+<div class="stats">
+  <div class="stat hi"><b>{{ stats.orders_today }}</b><span>Orders today</span></div>
+  <div class="stat"><b>{{ stats.orders_pending }}</b><span>Pending orders</span></div>
+  <div class="stat hi"><b>KES {{ '{:,}'.format(stats.revenue_today) }}</b><span>Paid today</span></div>
+  <div class="stat"><b>KES {{ '{:,}'.format(stats.revenue_week) }}</b><span>Paid this week</span></div>
+  <div class="stat hi"><b>KES {{ '{:,}'.format(stats.collected_today) }}</b><span>Collected today</span></div>
+  <div class="stat"><b>KES {{ '{:,}'.format(stats.collected_all) }}</b><span>Collected all-time</span></div>
+  <div class="stat"><b>{{ stats.inquiries_new }}</b><span>New inquiries</span></div>
+  <div class="stat"><b>{{ stats.subscribers }}</b><span>Subscribers</span></div>
+  <div class="stat"><b>{{ stats.products_live }}</b><span>Products live</span></div>
+</div>
+
+<div class="card">
+  <h2>Latest orders</h2>
+  {% if orders %}
+  <table>
+    <thead><tr><th>Reference</th><th>Customer</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td class="mono ref">{{ o.ref }}</td>
+        <td>{{ o.name }}</td>
+        <td>KES {{ '{:,}'.format(o.total) }}</td>
+        <td><span class="pill {{ 'ok' if o.status == 'completed' else ('warn' if o.status == 'pending' else ('acc' if o.status == 'confirmed' else '')) }}">{{ o.status }}</span></td>
+        <td><span class="pill {{ 'ok' if o.payment_status == 'paid' else '' }}">{{ o.payment_status }}</span></td>
+        <td class="muted">{{ o.createdAt }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No orders yet.</p>{% endif %}
+  <p style="margin:18px 0 0"><a class="pill" href="/admin/orders" style="text-decoration:none">View all orders</a></p>
+</div>
+{% endblock %}

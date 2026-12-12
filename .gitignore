@@ -1,0 +1,19 @@
+﻿# Windows / OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Logs / temp
+*.log
+*.tmp
+
+# Editor
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.env
+.env

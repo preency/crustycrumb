@@ -1,0 +1,51 @@
+{% extends "admin/layout.html" %}
+{% block title %}Purchases{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <div>
+    <h1>Purchases</h1>
+    <p>Every M-Pesa payment attempt, with its receipt number.</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat hi"><b>KES {{ '{:,}'.format(totals.collected or 0) }}</b><span>Collected all-time</span></div>
+  <div class="stat"><b>{{ totals.ok or 0 }}</b><span>Successful payments</span></div>
+  <div class="stat"><b>{{ totals.failed or 0 }}</b><span>Failed attempts</span></div>
+</div>
+
+<div class="card">
+  <form class="toolbar" method="get" action="/admin/purchases">
+    <div class="field"><label class="fl">Search</label><input type="search" name="q" value="{{ q }}" placeholder="Receipt, order ref, phone or name"></div>
+    <div class="field"><label class="fl">Result</label>
+      <select name="result">
+        <option value="">All</option>
+        <option value="success" {{ 'selected' if result == 'success' else '' }}>Success</option>
+        <option value="failed" {{ 'selected' if result == 'failed' else '' }}>Failed</option>
+        <option value="pending" {{ 'selected' if result == 'pending' else '' }}>Pending</option>
+      </select>
+    </div>
+    <button class="ghost" type="submit">Filter</button>
+    {% if q or result %}<a class="pill" href="/admin/purchases" style="text-decoration:none;padding:9px 12px">Clear</a>{% endif %}
+  </form>
+
+  {% if purchases %}
+  <table>
+    <thead><tr><th>Receipt</th><th>Order</th><th>Customer</th><th>Phone</th><th>Amount</th><th>Result</th><th>When</th></tr></thead>
+    <tbody>
+    {% for p in purchases %}
+      <tr>
+        <td class="mono ref">{{ p.mpesa_receipt or '—' }}<br><span class="muted" style="font-weight:400">{{ p.result_desc or '' }}</span></td>
+        <td class="mono"><a href="/admin/orders?q={{ p.order_ref }}" style="color:var(--accent-dark)">{{ p.order_ref }}</a></td>
+        <td>{{ p.name or '—' }}</td>
+        <td class="mono">{{ p.phone }}</td>
+        <td class="ref">KES {{ '{:,}'.format(p.amount) }}</td>
+        <td><span class="pill {{ 'ok' if p.status == 'success' else ('' if p.status == 'pending' else '') }}">{{ p.status }}</span></td>
+        <td class="muted" style="white-space:nowrap">{{ p.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No payments recorded yet. Payments appear here as soon as a customer pays with M-Pesa (or you mark an order paid).</p>{% endif %}
+</div>
+{% endblock %}

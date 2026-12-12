@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You are offline | CrustyCrumb Bakery</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fffaf7">
+  <script>(function(){try{var t=localStorage.getItem('crustycrumb_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+  <main class="section">
+    <div class="container" style="text-align:center;max-width:640px;padding:60px 0;">
+      <p class="eyebrow">CrustyCrumb</p>
+      <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:44px;margin:0 0 12px;">The oven is offline</h1>
+      <p style="color:#6f625b;margin:0 0 24px;">You are not connected right now. Anything you have already added to your cart is safe on this device — reconnect and we will send your order.</p>
+      <div class="actions" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="location.reload()">Try again</button>
+        <a class="btn btn-ghost" href="index.html">Home</a>
+      </div>
+    </div>
+  </main>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+  <script src="theme.js"></script>
+</body>
+</html>

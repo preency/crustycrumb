@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed | CrustyCrumb Bakery</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .receipt{max-width:760px;margin:0 auto;background:#fff;border:1px solid #eadfd6;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(42,30,25,.07)}
+    .receipt-head{padding:28px;border-bottom:1px solid #eadfd6;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+    .receipt-body{padding:28px}
+    .muted{color:#6f625b}
+    .rrow{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #f0e8e2;font-size:15px}
+    .rrow:last-child{border-bottom:none}
+    .rtotal{display:flex;justify-content:space-between;gap:16px;padding-top:16px;margin-top:8px;border-top:1px solid #eadfd6;font-weight:800;font-size:18px}
+    .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0 6px}
+    .meta div{background:#fbf7f4;border:1px solid #efe6de;border-radius:12px;padding:12px 14px}
+    .meta span{display:block;font-size:12px;color:#7a6d66;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+    @media (max-width:640px){.meta{grid-template-columns:1fr}.receipt-head,.receipt-body{padding:20px}}
+    @media print{.actions,.site-footer,.topbar-mini{display:none !important} body{background:#fff} .receipt{box-shadow:none}}
+  
+
+[data-theme="dark"] .receipt{background:#271b15;border:1px solid #3a2a22;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+[data-theme="dark"] .receipt-head{border-bottom:1px solid #3a2a22}
+[data-theme="dark"] .muted{color:#b5a297}
+[data-theme="dark"] .rtotal{border-top:1px solid #3a2a22}
+[data-theme="dark"] .meta div{background:#1e1511}
+[data-theme="dark"] .meta span{color:#b5a297}
+[data-theme="dark"] body{background:#271b15}
+[data-theme="dark"]{--bg:#16100d;--bg-soft:#1e1511;--card:#271b15;--ink:#f4ece5;--muted:#b5a297;--line:#3a2a22;--accent:#e8966f;--accent-dark:#f0a184;--accent-soft:#38251c;--gold:#e0b57f}
+</style>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fffaf7">
+  <script>(function(){try{var t=localStorage.getItem('crustycrumb_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  </head>
+<body>
+  <div class="topbar-mini" style="background:#2a1e19;color:#efe6df;padding:10px 0;">
+    <div class="container" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+      <a href="index.html" style="color:#fff;text-decoration:none;font-weight:700;font-family:'Playfair Display',Georgia,serif;font-size:20px;">Sweet<span style="color:#f0b89f">Crust</span></a>
+        <button class="theme-toggle" style="border-color:#3d2b24;background:#3a251d;color:#efe6df" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+        <a href="menu.html" style="color:#f3d9c9;text-decoration:none;font-size:14px;">Back to menu</a>
+    </div>
+  </div>
+  <main class="section">
+    <div class="container">
+      <div class="receipt" id="receipt">
+        <div class="receipt-head">
+          <div>
+            <p class="eyebrow">Order confirmation</p>
+            <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:38px;margin:0 0 6px;">Thank you!</h1>
+            <p class="muted" id="rLead" style="margin:0;">Your order has been received.</p>
+          </div>
+          <div style="text-align:right">
+            <div class="muted" style="font-size:13px;">Order reference</div>
+            <div id="rRef" style="font-size:22px;font-weight:800;">—</div>
+          </div>
+        </div>
+        <div class="receipt-body">
+          <div class="meta">
+            <div><span>Name</span><strong id="rName">—</strong></div>
+            <div><span>Phone</span><strong id="rPhone">—</strong></div>
+            <div><span>Order type</span><strong id="rType">—</strong></div>
+            <div><span>Preferred time</span><strong id="rTime">—</strong></div>
+          </div>
+          <div id="rAddressWrap" style="margin:12px 0 18px;display:none;"><span class="muted" style="font-size:13px;">Delivery address: </span><strong id="rAddress"></strong></div>
+          <h3 style="margin:10px 0 8px;font-size:18px;">Items</h3>
+          <div id="rItems"></div>
+          <div class="rrow" id="rFeeRow" style="display:none;"><span>Delivery fee <span class="muted" id="rFeeZone"></span></span><strong id="rFee">—</strong></div>
+          <div class="rtotal"><span>Total</span><span id="rTotal">KES 0</span></div>
+          <p class="muted" id="rNote" style="margin:16px 0 0;display:none;"></p>
+          <p class="muted" style="margin:18px 0 0;font-size:14px;">We will confirm your order by phone or WhatsApp shortly. Need to change something? Just reply to our message.</p>
+          <div id="syncBox" style="margin-top:14px;display:none;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg-soft);font-size:13.5px;">
+            <span id="syncText" class="muted"></span>
+            <button class="btn btn-ghost btn-small" id="syncBtn" type="button" style="margin-left:8px;display:none;">Retry sending</button>
+          </div>
+          <div id="payBox" class="pay-box" style="margin-top:18px;display:none;">
+            <p class="muted" style="margin:0 0 10px;font-size:14px;">Pay securely now with <strong>M-Pesa</strong> — we'll send an STK prompt to your phone.</p>
+            <div class="actions" style="margin-top:0;">
+              <button class="btn btn-primary" id="payBtn">Pay with M-Pesa</button>
+              <span class="muted" id="payFeedback" style="font-size:13px;flex:1;min-width:200px;"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+            <a class="btn btn-ghost" href="menu.html">Order more</a>
+            <a class="btn btn-ghost" id="waBtn" href="#" target="_blank" rel="noopener">Confirm on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function(){
+      const fmt = n => 'KES ' + Number(n).toLocaleString('en-KE');
+      const ref = new URLSearchParams(location.search).get('ref');
+      function localOrder(){
+        try{
+          const list = JSON.parse(localStorage.getItem('crustycrumb_orders')||'[]');
+          if (Array.isArray(list) && list.length){
+            if (ref) { const m = list.find(o=>o.ref===ref); if (m) return m; }
+            return list[0];
+          }
+        }catch(_){}
+        return null;
+      }
+      function render(o){
+        window.__order = o;
+        if(!o){
+          document.getElementById('rLead').textContent = 'No recent order found on this device.';
+          document.getElementById('waBtn').style.display='none';
+          return;
+        }
+        document.getElementById('rRef').textContent = o.ref || '—';
+        document.getElementById('rName').textContent = o.name || '—';
+        document.getElementById('rPhone').textContent = o.phone || '—';
+        document.getElementById('rType').textContent = o.type || '—';
+        document.getElementById('rTime').textContent = o.time || 'As soon as possible';
+        if(o.address){ document.getElementById('rAddressWrap').style.display='block'; document.getElementById('rAddress').textContent = o.address; }
+        const items = document.getElementById('rItems');
+        (o.items||[]).forEach(it=>{
+          const row=document.createElement('div'); row.className='rrow';
+          const l=document.createElement('span'); l.textContent = it.name + ' × ' + it.qty;
+          const r=document.createElement('span'); r.textContent = fmt((it.price||0)* (it.qty||0));
+          row.append(l,r); items.appendChild(row);
+        });
+        document.getElementById('rTotal').textContent = fmt(o.total||0);
+        const feeRow = document.getElementById('rFeeRow');
+        if (o.delivery_fee && Number(o.delivery_fee) > 0) {
+          feeRow.style.display = 'flex';
+          document.getElementById('rFee').textContent = fmt(o.delivery_fee);
+          document.getElementById('rFeeZone').textContent = (o.delivery_zone === 'outside' ? '(outside Nairobi)' : '');
+        } else if (o.type === 'Delivery') {
+          feeRow.style.display = 'flex';
+          document.getElementById('rFee').textContent = 'Free';
+        }
+        if(o.note){ const n=document.getElementById('rNote'); n.style.display='block'; n.textContent='Note: '+o.note; }
+        syncPayBox(o);
+        syncStatus(o);
+        const lines = [
+          'Hi CrustyCrumb, I just placed an order.',
+          'Ref: ' + (o.ref||''),
+          'Name: ' + (o.name||''),
+          'Phone: ' + (o.phone||''),
+          'Type: ' + (o.type||'') + (o.address ? (' | Address: ' + o.address) : ''),
+          'Items: ' + (o.items||[]).map(i=>i.name+' x'+i.qty).join(', '),
+          'Total: ' + fmt(o.total||0)
+        ];
+        document.getElementById('waBtn').href = 'https://wa.me/254702898304?text=' + encodeURIComponent(lines.join('\n'));
+      }
+      // Prefer the MySQL record; fall back to the local copy when the backend is offline.
+      fetch('api/order' + (ref ? ('?ref=' + encodeURIComponent(ref)) : ''))
+        .then(function(r){ return r.json(); })
+        .then(function(res){ render(res && res.ok && res.data ? res.data : localOrder()); })
+        .catch(function(){ render(localOrder()); });
+
+      // ---- M-Pesa STK push ----
+      function syncPayBox(o){
+        const box = document.getElementById('payBox');
+        if (!box) return;
+        const unpaid = o && (o.payment_status === 'unpaid' || o.payment_status === 'pending');
+        box.style.display = unpaid ? 'block' : 'none';
+      }
+
+      // ---- offline order sync status ----
+      function pendingRefs(){
+        try {
+          const q = JSON.parse(localStorage.getItem('crustycrumb_unsent') || '[]');
+          return Array.isArray(q) ? q : [];
+        } catch(_) { return []; }
+      }
+      function dropFromQueue(ref){
+        try {
+          const q = pendingRefs();
+          localStorage.setItem('crustycrumb_unsent', JSON.stringify(q.filter(x => !x || x.ref !== ref)));
+        } catch(_) {}
+      }
+      function trySend(o, box, text, btn){
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 15000);
+        text.style.color = '';
+        text.textContent = 'Sending your order to the bakery...';
+        fetch('api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(o),
+          signal: controller.signal
+        }).then(function(r){ return r.json(); }).then(function(res){
+          if (res && res.ok) {
+            dropFromQueue(o.ref);
+            text.textContent = 'Received by the bakery. Thank you!';
+            text.style.color = '#2f7a4f';
+            btn.style.display = 'none';
+          } else {
+            text.textContent = 'Not sent yet — press retry, or call/WhatsApp us and we will enter it for you.';
+            btn.style.display = 'inline-block';
+          }
+        }).catch(function(){
+          text.textContent = 'No connection — your order is safe on this device and sends automatically next time.';
+          btn.style.display = 'inline-block';
+        });
+      }
+      function syncStatus(o){
+        const box = document.getElementById('syncBox');
+        const text = document.getElementById('syncText');
+        const btn = document.getElementById('syncBtn');
+        if (!box || !o) return;
+        const queued = pendingRefs().some(x => x && x.ref === o.ref);
+        if (!queued) { box.style.display = 'none'; return; }
+        box.style.display = 'block';
+        trySend(o, box, text, btn);
+      }
+      window.addEventListener('load', function(){
+        const btn = document.getElementById('syncBtn');
+        if (btn) btn.addEventListener('click', function(){ if (window.__order) trySend(window.__order, document.getElementById('syncBox'), document.getElementById('syncText'), btn); });
+      });
+      let payTries = 0;
+      function payPoll(){
+        const fb = document.getElementById('payFeedback');
+        if (payTries++ > 24) { clearInterval(window.__payPoll); fb.textContent = 'Still waiting for M-Pesa confirmation. Check your phone or try again.'; return; }
+        fetch('api/mpesa/status?ref=' + encodeURIComponent(ref || ''), { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }).then(r => r.json()).then(function(res){
+          if (!res || !res.ok) return;
+          const st = (res.data || {}).payment_status;
+          const pay = (res.data || {}).payment || {};
+          if (st === 'paid'){
+            clearInterval(window.__payPoll);
+            fb.textContent = 'Payment received. Receipt: ' + (pay.mpesa_receipt || '—');
+            fb.style.color = '#2f7a4f';
+            document.getElementById('payBtn').style.display = 'none';
+          } else if (pay.status === 'failed'){
+            clearInterval(window.__payPoll);
+            fb.textContent = 'Payment was not completed. You can try again.';
+            fb.style.color = '#c44b3f';
+            document.getElementById('payBtn').disabled = false;
+          }
+        }).catch(function(){});
+      }
+      var payBtn = document.getElementById('payBtn');
+      if (payBtn) payBtn.addEventListener('click', function(){
+        const fb = document.getElementById('payFeedback');
+        if (!ref) { fb.textContent = 'Missing order reference.'; return; }
+        payBtn.disabled = true;
+        fb.style.color = '';
+        fb.textContent = 'Sending M-Pesa prompt...';
+        postPay(ref).catch(function(){ payBtn.disabled = false; });
+      });
+      window.addEventListener('pagehide', function(){ if (window.__payPoll) clearInterval(window.__payPoll); });
+      function postPay(ref){
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 20000);
+        return fetch('api/mpesa/stkpush', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: ref }),
+          signal: controller.signal
+        }).then(function(r){ return r.json(); }).then(function(res){
+          const fb = document.getElementById('payFeedback');
+          if (!res.ok){
+            payBtn.disabled = false;
+            fb.textContent = res.error || 'Could not start payment.';
+            fb.style.color = '#c44b3f';
+            return;
+          }
+          fb.textContent = res.data.message || 'Check your phone for the M-Pesa prompt.';
+          window.__payPoll = setInterval(payPoll, 5000);
+        });
+      }
+    })();
+  </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+  <script src="theme.js"></script>
+</body>
+</html>

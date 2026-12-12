@@ -1,0 +1,65 @@
+{% extends "admin/layout.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <div>
+    <h1>Orders</h1>
+    <p>Confirm, complete or cancel orders and record payments.</p>
+  </div>
+</div>
+{% if saved %}<div class="flash">Saved.</div>{% endif %}
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <form class="toolbar" method="get" action="/admin/orders">
+    <div class="field"><label class="fl">Search</label><input type="search" name="q" value="{{ q }}" placeholder="Reference, name or phone"></div>
+    <div class="field"><label class="fl">Status</label>
+      <select name="status">
+        <option value="">All</option>
+        {% for s in order_statuses %}<option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="ghost" type="submit">Filter</button>
+    {% if q or status %}<a class="pill" href="/admin/orders" style="text-decoration:none;padding:9px 12px">Clear</a>{% endif %}
+  </form>
+
+  {% if orders %}
+  <table>
+    <thead><tr><th>Reference</th><th>Customer</th><th>Type</th><th>Items</th><th>Total</th><th>Zone</th><th>Fee</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td class="mono ref">{{ o.ref }}<br><span class="muted" style="font-weight:400">{{ o.createdAt }}</span></td>
+        <td>{{ o.name }}<br><span class="muted">{{ o.phone }}</span>{% if o.address %}<br><span class="muted">{{ o.address }}</span>{% endif %}</td>
+        <td>{{ o.type }}{% if o.time %}<br><span class="muted">{{ o.time }}</span>{% endif %}</td>
+        <td>{% for it in o['items'] %}{{ it.name }} ×{{ it.qty }}<br>{% endfor %}{% if o.note %}<span class="muted">Note: {{ o.note }}</span>{% endif %}</td>
+        <td class="ref">KES {{ '{:,}'.format(o.total) }}</td>
+        <td>{{ o.delivery_zone or "nairobi" }}{% if o.delivery_zone == "outside" %}<br><span class="muted">outside Nairobi</span>{% endif %}</td>
+        <td class="ref">{% if o.delivery_fee %}KES {{ '{:,}'.format(o.delivery_fee) }}{% else %}—{% endif %}</td>
+        <td>
+          <form class="inline-form" method="post" action="/admin/orders/status">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="ref" value="{{ o.ref }}">
+            <select name="status" aria-label="Order status">
+              {% for s in order_statuses %}<option value="{{ s }}" {{ 'selected' if o.status == s else '' }}>{{ s }}</option>{% endfor %}
+            </select>
+            <button class="ghost sm" type="submit">Save</button>
+          </form>
+        </td>
+        <td>
+          <span class="pill {{ 'ok' if o.payment_status == 'paid' else ('acc' if o.payment_status == 'pending' else '') }}">{{ o.payment_status }}</span>
+          {% if o.payment_status != 'paid' %}
+          <form method="post" action="/admin/orders/mark-paid" style="margin:6px 0 0" onsubmit="return confirm('Mark order {{ o.ref }} as paid?')">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="ref" value="{{ o.ref }}">
+            <button class="ghost sm" type="submit">Mark paid</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No orders match your filter.</p>{% endif %}
+</div>
+{% endblock %}

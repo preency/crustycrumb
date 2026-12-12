@@ -1,0 +1,104 @@
+{% extends "admin/layout.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <div>
+    <h1>Products</h1>
+    <p>The menu shown on the site. Changes appear immediately.</p>
+  </div>
+  <button class="ghost" type="button" onclick="document.getElementById('newProduct').scrollIntoView({behavior:'smooth'})">+ New product</button>
+</div>
+{% if saved %}<div class="flash">Saved.</div>{% endif %}
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+
+<div class="card">
+  {% if products %}
+  <table>
+    <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Photo keyword</th><th>Badge</th><th>Live</th><th></th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td><b>{{ p.name }}</b><br><span class="muted mono" style="font-size:12px">{{ p.sku }}</span></td>
+        <td>{{ p.category }}</td>
+        <td class="ref">KES {{ '{:,}'.format(p.price) }}</td>
+        <td class="mono">{{ p.image or '—' }}</td>
+        <td>{% if p.badge %}<span class="pill acc">{{ p.badge }}</span>{% else %}—{% endif %}</td>
+        <td><span class="pill {{ 'ok' if p.active else '' }}">{{ 'live' if p.active else 'hidden' }}</span></td>
+        <td style="white-space:nowrap">
+          <form class="inline-form" method="post" action="/admin/products/toggle" style="display:inline-flex">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="id" value="{{ p.id }}">
+            <button class="ghost sm" type="submit">{{ 'Hide' if p.active else 'Show' }}</button>
+          </form>
+          <button class="ghost sm" type="button" onclick='editProduct({{ {"id": p.id, "sku": p.sku, "name": p.name, "category": p.category, "description": p.description, "price": p.price, "image": p.image, "badge": p.badge} | tojson }})'>Edit</button>
+          <form method="post" action="/admin/products/delete" style="display:inline-flex" onsubmit="return confirm('Delete {{ p.name }}?')">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="id" value="{{ p.id }}">
+            <button class="danger sm" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No products yet.</p>{% endif %}
+</div>
+
+<div class="card" id="newProduct">
+  <h2 id="formTitle">Add a product</h2>
+  <form method="post" action="/admin/products/save">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="id" id="p_id" value="">
+    <div class="form-grid">
+      <div><label class="fl">Name</label><input type="text" id="p_name" name="name" required placeholder="Sourdough Loaf"></div>
+      <div><label class="fl">SKU (unique)</label><input type="text" id="p_sku" name="sku" required placeholder="bread-sourdough"></div>
+      <div><label class="fl">Category</label>
+        <select id="p_category" name="category">
+          <option value="bread">Bread</option>
+          <option value="pastry">Pastry</option>
+          <option value="cake">Cake</option>
+          <option value="cookies">Cookies</option>
+        </select>
+      </div>
+      <div><label class="fl">Price (KES)</label><input type="number" id="p_price" name="price" min="1" step="1" required placeholder="450"></div>
+      <div><label class="fl">Photo keyword</label><input type="text" id="p_image" name="image" placeholder="sourdough"><span class="muted" style="font-size:11.5px">Matches images.js, e.g. sourdough, croissant, chocolate-cake</span></div>
+      <div><label class="fl">Badge (optional)</label><input type="text" id="p_badge" name="badge" placeholder="Bestseller"></div>
+      <div class="full"><label class="fl">Description</label><textarea id="p_description" name="description" rows="2" placeholder="Crusty outside, soft inside..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button type="submit" id="p_submit">Save product</button>
+      <button class="ghost" type="button" onclick="resetForm()" id="p_cancel" style="display:none">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function editProduct(p){
+  document.getElementById('p_id').value = p.id;
+  document.getElementById('p_name').value = p.name;
+  document.getElementById('p_sku').value = p.sku;
+  document.getElementById('p_category').value = p.category;
+  document.getElementById('p_price').value = p.price;
+  document.getElementById('p_image').value = p.image || '';
+  document.getElementById('p_badge').value = p.badge || '';
+  document.getElementById('p_description').value = p.description || '';
+  document.getElementById('formTitle').textContent = 'Edit ' + p.name;
+  document.getElementById('p_submit').textContent = 'Save changes';
+  document.getElementById('p_cancel').style.display = 'inline-block';
+  document.getElementById('newProduct').scrollIntoView({behavior:'smooth'});
+}
+function resetForm(){
+  document.getElementById('p_id').value = '';
+  document.getElementById('p_name').value = '';
+  document.getElementById('p_sku').value = '';
+  document.getElementById('p_category').value = 'bread';
+  document.getElementById('p_price').value = '';
+  document.getElementById('p_image').value = '';
+  document.getElementById('p_badge').value = '';
+  document.getElementById('p_description').value = '';
+  document.getElementById('formTitle').textContent = 'Add a product';
+  document.getElementById('p_submit').textContent = 'Save product';
+  document.getElementById('p_cancel').style.display = 'none';
+}
+</script>
+{% endblock %}

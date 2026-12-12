@@ -1,0 +1,36 @@
+{% extends "admin/layout.html" %}
+{% block title %}Newsletter{% endblock %}
+{% block content %}
+<div class="admin-top">
+  <div>
+    <h1>Newsletter signups</h1>
+    <p>Phone numbers and emails collected from the site.</p>
+  </div>
+  <a class="pill" href="/admin/newsletter/export" style="text-decoration:none;padding:9px 12px">Export CSV</a>
+</div>
+{% if saved %}<div class="flash">Saved.</div>{% endif %}
+{% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+
+<div class="card">
+  {% if subscribers %}
+  <table>
+    <thead><tr><th>Contact</th><th>Signed up</th><th></th></tr></thead>
+    <tbody>
+    {% for s in subscribers %}
+      <tr>
+        <td class="ref">{{ s.contact }}</td>
+        <td class="muted">{{ s.createdAt }}</td>
+        <td style="text-align:right">
+          <form method="post" action="/admin/newsletter/delete" style="display:inline-flex" onsubmit="return confirm('Remove this signup?')">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="id" value="{{ s.id }}">
+            <button class="danger sm" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No signups yet.</p>{% endif %}
+</div>
+{% endblock %}
